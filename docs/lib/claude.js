@@ -9,22 +9,24 @@ Geri bildirim en fazla 1200 karakter. En fazla 6 soru, her biri en fazla 300 kar
 ${veri}
 </veri>`
 }
+// Her "{" konumundan dengeli aday dene: yanıttaki "x ∈ {2" gibi eşlenmemiş bir parantez
+// sonraki geçerli JSON'u yutmasın. Dizgiler içindeki parantezler veri olarak kalır.
 function jsonAdaylari(metin) {
   const adaylar = []
-  let bas = -1, derinlik = 0, dizgi = false, kacis = false
-  for (let i = 0; i < metin.length; i++) {
-    const c = metin[i]
-    if (!derinlik) {
-      if (c === '{') { bas = i; derinlik = 1 }
-      continue
+  let deneme = 0
+  for (let bas = metin.indexOf('{'); bas >= 0 && deneme < 200; bas = metin.indexOf('{', bas + 1)) {
+    deneme++
+    let derinlik = 0, dizgi = false, kacis = false
+    for (let i = bas; i < metin.length; i++) {
+      const c = metin[i]
+      if (dizgi) {
+        if (kacis) kacis = false
+        else if (c === '\\') kacis = true
+        else if (c === '"') dizgi = false
+      } else if (c === '"') dizgi = true
+      else if (c === '{') derinlik++
+      else if (c === '}' && --derinlik === 0) { adaylar.push(metin.slice(bas, i + 1)); break }
     }
-    if (dizgi) {
-      if (kacis) kacis = false
-      else if (c === '\\') kacis = true
-      else if (c === '"') dizgi = false
-    } else if (c === '"') dizgi = true
-    else if (c === '{') derinlik++
-    else if (c === '}' && --derinlik === 0) adaylar.push(metin.slice(bas, i + 1))
   }
   return adaylar
 }

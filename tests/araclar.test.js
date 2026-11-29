@@ -94,3 +94,10 @@ test('Service worker kapsamı ve manifest dosyaları', async () => {
   handlers.fetch({ request, waitUntil, respondWith })
   assert.equal(await sonuclar.at(-1), 'çevrimdışı')
 })
+
+test('eşlenmemiş küme parantezi sonraki JSON yanıtını gizlemez', () => {
+  const v = { geri_bildirim: 'Adımları karşılaştır.', sorular: ['Hangi işlemi yaptın?'], hatali_adim: 1, kavram: null }
+  const s = yanitDogrula('Çözüm kümesi x ∈ {2 gibi görünüyor. ' + JSON.stringify(v), 'x=1', ['x=1'], 1)
+  assert.equal(s.hatali_adim ?? 1, 1)
+  assert.equal(s.sorular.length, 1)
+})
