@@ -3,6 +3,7 @@ import { denetle, dogrula, kumeYaz } from './lib/denetim.js'
 import { hataTespit, dogruOrnek } from './lib/hatalar.js'
 import { alistirma, ornekler } from './lib/alistirma.js'
 import { istemOlustur, yanitDogrula } from './lib/claude.js'
+import { soruKarti, tekrarUyarisi, calismaPlani, planMarkdown, planAyari } from './lib/plan.js'
 
 const el = (id) => document.getElementById(id)
 function oge(tur, metin) {
@@ -13,6 +14,14 @@ function oge(tur, metin) {
 const denklem = el('denklem')
 const liste = el('adimlar')
 const izin = el('izin')
+const sinavTarihi = el('sinav-tarihi')
+const gunlukDakika = el('gunluk-dakika')
+const planAlanlari = () => planAyari({ sinavTarihi: sinavTarihi.value, gunlukDakika: +gunlukDakika.value })
+function planAlanlariniYukle(kayit) {
+  const ayar = planAyari(kayit)
+  sinavTarihi.value = ayar.sinavTarihi
+  gunlukDakika.value = ayar.gunlukDakika
+}
 const depo = 'denklem-adim-denetcisi-ilerleme-v1'
 const etiket = {
   denk: '✓ Denk', 'denk-degil': '✕ Denk değil', 'cozum-kaybi': '− Çözüm kaybı',
@@ -32,6 +41,7 @@ let ipucu
 let ipucuSeviyesi
 let ornekAcik = false
 let cozumSayisi = 0
+let plan
 const tohum = new Uint32Array(1)
 const hataSayilari = new Map()
 const sayilan = new Set()
@@ -39,11 +49,12 @@ crypto.getRandomValues(tohum)
 
 function ilerlemeGoster() {
   el('ilerleme').textContent = 'Çözülen alıştırma: ' + cozumSayisi
+  el('tekrar-uyarilari').replaceChildren(...tekrarUyarisi(hataSayilari).map(metin => oge('li', metin)))
   el('hata-sayilari').replaceChildren(...Array.from(hataSayilari, ([ad, sayi]) => oge('li', ad + ': ' + sayi)))
 }
 function kaydet() {
   try {
-    if (izin.checked) localStorage.setItem(depo, JSON.stringify({ cozumSayisi, hatalar: Array.from(hataSayilari) }))
+    if (izin.checked) localStorage.setItem(depo, JSON.stringify({ cozumSayisi, hatalar: Array.from(hataSayilari), planAyari: planAlanlari() }))
     else localStorage.removeItem(depo)
   } catch {
     izin.checked = false
@@ -55,6 +66,7 @@ try {
   if (kayit && Number.isSafeInteger(kayit.cozumSayisi) && kayit.cozumSayisi >= 0 && Array.isArray(kayit.hatalar)) {
     izin.checked = true
     cozumSayisi = kayit.cozumSayisi
+    planAlanlariniYukle(kayit.planAyari)
     for (const [ad, sayi] of kayit.hatalar) {
       if (typeof ad === 'string' && Number.isSafeInteger(sayi) && sayi > 0) hataSayilari.set(ad, sayi)
     }
@@ -66,6 +78,8 @@ el('sil').addEventListener('click', () => {
   cozumSayisi = 0
   hataSayilari.clear()
   sayilan.clear()
+  planAlanlariniYukle()
+  planTemizle()
   izin.checked = false
   ilerlemeGoster()
   kaydet()
@@ -114,6 +128,8 @@ function sifirla() {
   el('ozet').textContent = ''
   el('final').hidden = true
   el('ipucu').hidden = true
+  ogretmenKartiniKapat()
+  el('ogretmen').hidden = true
   el('yanit-sonuc').replaceChildren()
   el('istem').hidden = true
   el('istem-durum').textContent = ''
@@ -252,6 +268,8 @@ function denetimiGoster(say = false) {
   finalGoster(son, denetim.ilk)
   ipucu = ilkHata && { adim: ilkHata, tur: hataTespit(ilkHata) }
   ipucuSeviyesi = 0
+  ogretmenKartiniKapat()
+  el('ogretmen').hidden = !ipucu
   el('ipucu').hidden = !ipucu
   el('ipucu-metin').replaceChildren()
   el('ipucu-tus').hidden = false
@@ -274,6 +292,104 @@ el('ipucu-tus').addEventListener('click', () => {
     const ornek = tur?.ornek ?? dogruOrnek(adim.oncekiDenklem) ?? '2(x + 1) = 6'
     kutu.append(oge('p', 'Doğru adım örneği · ' + ornek))
     el('ipucu-tus').hidden = true
+  }
+})
+
+function ogretmenKartiniKapat() {
+  el('soru-ac').setAttribute('aria-expanded', 'false')
+  el('soru-karti').hidden = true
+  el('soru-metin').textContent = ''
+  el('soru-durum').textContent = ''
+}
+el('soru-ac').addEventListener('click', () => {
+  if (!el('soru-karti').hidden) {
+    ogretmenKartiniKapat()
+    return
+  }
+  const { adim, tur } = ipucu
+  const metin = el('soru-metin')
+  metin.textContent = soruKarti({
+    problem: denklem.value.trim(), adimlar: metinler(), ilkHata: adim,
+    hataTuru: tur ?? etiket[adim.durum].slice(2), ipucu: tur?.ipucu
+  })
+  el('soru-karti').hidden = false
+  el('soru-ac').setAttribute('aria-expanded', 'true')
+  metin.focus()
+  el('soru-durum').textContent = 'Soru kartı hazır.'
+})
+el('soru-kopyala').addEventListener('click', async () => {
+  const metin = el('soru-metin')
+  const icerik = metin.textContent
+  const durum = el('soru-durum')
+  try {
+    await navigator.clipboard.writeText(icerik)
+    if (metin.textContent === icerik) durum.textContent = 'Soru kartı kopyalandı.'
+  } catch {
+    if (metin.textContent !== icerik) return
+    metin.focus()
+    window.getSelection().selectAllChildren(metin)
+    durum.textContent = 'Seçili soru kartını kopyalayabilirsin.'
+  }
+})
+el('soru-yazdir').addEventListener('click', () => {
+  document.body.classList.add('soru-yazdir')
+  try { window.print() } finally { document.body.classList.remove('soru-yazdir') }
+})
+
+function planTemizle() {
+  plan = null
+  sinavTarihi.removeAttribute('aria-invalid')
+  el('plan-durum').textContent = ''
+  el('plan-kopya-durum').textContent = ''
+  el('plan-gunleri').replaceChildren()
+  for (const id of ['plan-gunleri', 'plan-kopyala', 'plan-metin']) el(id).hidden = true
+  el('plan-metin').value = ''
+}
+el('plan-form').addEventListener('change', () => {
+  planTemizle()
+  if (izin.checked) kaydet()
+})
+el('plan-form').addEventListener('submit', (e) => {
+  e.preventDefault()
+  planTemizle()
+  const yeniPlan = calismaPlani({ ...planAlanlari(), bugun: new Date(), hataSayilari })
+  if (yeniPlan.hata) {
+    if (yeniPlan.kalanGun !== 0) sinavTarihi.setAttribute('aria-invalid', 'true')
+    el('plan-durum').textContent = yeniPlan.hata
+    sinavTarihi.focus()
+    return
+  }
+  plan = yeniPlan
+  const gunler = el('plan-gunleri')
+  for (const gun of plan.gunler) {
+    const tarih = oge('time', gun.tarih)
+    tarih.dateTime = gun.tarih
+    const satir = oge('li')
+    satir.append(tarih, ' · ' + gun.alistirma + ' · ' + gun.adet + ' alıştırma')
+    if (gun.notlar.length) satir.append(oge('p', gun.notlar.join(' ')))
+    gunler.append(satir)
+  }
+  gunler.hidden = false
+  el('plan-kopyala').hidden = false
+  el('plan-durum').textContent = 'Sınava ' + plan.kalanGun + ' gün kaldı. ' + plan.gunler.length + ' günlük plan hazır.'
+    + (plan.kesildi ? ' Plan ilk 14 günü kapsıyor; sonra yeniden oluştur.' : '')
+  if (izin.checked) kaydet()
+})
+el('plan-kopyala').addEventListener('click', async () => {
+  const guncel = plan
+  const metin = planMarkdown(guncel)
+  const durum = el('plan-kopya-durum')
+  try {
+    await navigator.clipboard.writeText(metin)
+    if (plan === guncel) durum.textContent = 'Plan kopyalandı.'
+  } catch {
+    if (plan !== guncel) return
+    const alan = el('plan-metin')
+    alan.value = metin
+    alan.hidden = false
+    alan.focus()
+    alan.select()
+    durum.textContent = 'Seçili planı kopyalayabilirsin.'
   }
 })
 

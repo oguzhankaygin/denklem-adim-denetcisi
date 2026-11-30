@@ -43,6 +43,17 @@
         </form>
         <p id="ozet" role="status"></p>
         <div id="final" hidden></div>
+        <div id="ogretmen" hidden>
+          <button id="soru-ac" type="button" aria-expanded="false" aria-controls="soru-karti">Öğretmenine sor</button>
+          <section id="soru-karti" aria-label="Öğretmenine sor kartı" hidden>
+            <pre id="soru-metin" tabindex="0"></pre>
+            <div class="eylemler">
+              <button id="soru-kopyala" type="button">Kopyala</button>
+              <button id="soru-yazdir" type="button">Yazdır</button>
+            </div>
+            <p id="soru-durum" role="status"></p>
+          </section>
+        </div>
         <div id="ipucu" hidden>
           <button type="button" id="ipucu-tus">İşlem ipucunu göster</button>
           <div id="ipucu-metin" role="status"></div>
@@ -67,9 +78,30 @@
           <h2 id="ilerleme-baslik">İlerleme</h2>
           <p id="ilerleme" role="status"></p>
           <ul id="hata-sayilari"></ul>
-          <label class="onay"><input id="izin" type="checkbox"> İlerlememi bu tarayıcıda kaydet</label>
-          <p class="yardim">Alıştırma ve hata sayaçları yalnızca onay verirsen cihazına kaydedilir. Denklemler ve çözüm satırları kaydedilmez.</p>
+          <div role="status"><ul id="tekrar-uyarilari"></ul></div>
+          <label class="onay"><input id="izin" type="checkbox"> İlerlememi ve plan ayarlarımı kaydet</label>
+          <p class="yardim">Sayaçlar, sınav tarihi ve günlük süre yalnızca onay verirsen cihazına kaydedilir. Denklemler ve çözüm satırları kaydedilmez.</p>
           <button id="sil" type="button">Verilerimi sil</button>
+        </section>
+        <section class="kart" aria-labelledby="plan-baslik">
+          <h2 id="plan-baslik">Sınav planı</h2>
+          <form id="plan-form" novalidate>
+            <label for="sinav-tarihi">Sınav tarihi</label>
+            <input id="sinav-tarihi" type="date" required aria-describedby="plan-durum">
+            <label for="gunluk-dakika">Günlük çalışma süresi</label>
+            <select id="gunluk-dakika">
+              <option value="15">15 dk</option>
+              <option value="30" selected>30 dk</option>
+              <option value="45">45 dk</option>
+              <option value="60">60 dk</option>
+            </select>
+            <div class="eylemler"><button class="birincil" type="submit">Plan oluştur</button></div>
+          </form>
+          <p id="plan-durum" role="status"></p>
+          <ol id="plan-gunleri" hidden></ol>
+          <button id="plan-kopyala" type="button" hidden>Markdown kopyala</button>
+          <p id="plan-kopya-durum" role="status"></p>
+          <textarea id="plan-metin" aria-label="Kopyalanabilir çalışma planı" readonly hidden></textarea>
         </section>
       </aside>
     </div>

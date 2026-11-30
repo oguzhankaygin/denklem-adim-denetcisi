@@ -76,3 +76,35 @@ a { color: var(--vurgu); text-underline-offset: .15em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+#soru-metin {
+  max-width: 100%;
+  padding: .75rem;
+  border: 1px solid var(--cizgi);
+  border-radius: .55rem;
+  background: var(--zemin);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#ogretmen { margin-block: .75rem; }
+#tekrar-uyarilari, #plan-gunleri { padding-inline-start: 1.5rem; overflow-wrap: anywhere; }
+#plan-gunleri li + li { margin-top: .5rem; }
+#plan-gunleri p { margin: 0; color: var(--ikincil); }
+#sinav-tarihi { min-width: 0; }
+@media print {
+  .soru-yazdir { color: #000; background: #fff; }
+  .soru-yazdir > :not(main),
+  .soru-yazdir main > :not(.yerlesim),
+  .soru-yazdir .yerlesim > .yan,
+  .soru-yazdir .yerlesim > .kart > :not(#ogretmen),
+  .soru-yazdir #ogretmen > :not(#soru-karti),
+  .soru-yazdir #soru-karti > :not(#soru-metin) { display: none; }
+  .soru-yazdir main, .soru-yazdir .yerlesim, .soru-yazdir .kart {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .soru-yazdir #soru-metin { border: 0; background: none; }
+}

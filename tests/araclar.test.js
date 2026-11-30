@@ -59,8 +59,8 @@ test('Service worker kapsamı ve manifest dosyaları', async () => {
   const self = { location: { origin: 'https://test.invalid' }, skipWaiting: async () => {}, clients: { claim: async () => {} },
     addEventListener: (ad, fn) => { handlers[ad] = fn } }
   const silinen = []
-  const context = { self, URL, Response, caches: { open: async () => cache,
-    keys: async () => ['denklem-adim-denetcisi-v1', 'denklem-adim-denetcisi-v0', 'baska'],
+  const context = { self, URL, Response, caches: { open: async (ad) => { assert.equal(ad, 'denklem-adim-denetcisi-v2'); return cache },
+    keys: async () => ['denklem-adim-denetcisi-v2', 'denklem-adim-denetcisi-v1', 'denklem-adim-denetcisi-v0', 'baska'],
     delete: async (a) => silinen.push(a) },
   fetch: async (r) => {
     if (cevrimdisi) throw new Error('ağ yok')
@@ -78,9 +78,10 @@ test('Service worker kapsamı ve manifest dosyaları', async () => {
   handlers.install({ waitUntil })
   await Promise.all(sonuclar)
   assert.ok(eklenen.includes('./index.html'))
+  assert.ok(eklenen.includes('./lib/plan.js'))
   handlers.activate({ waitUntil })
   await Promise.all(sonuclar)
-  assert.deepEqual(silinen, ['denklem-adim-denetcisi-v0'])
+  assert.deepEqual(silinen, ['denklem-adim-denetcisi-v1', 'denklem-adim-denetcisi-v0'])
   const respondWith = (p) => sonuclar.push(p)
   handlers.fetch({ request: { url: 'https://other.invalid/', method: 'GET' }, waitUntil, respondWith })
   handlers.fetch({ request: { url: 'https://test.invalid/', method: 'POST' }, waitUntil, respondWith })
@@ -96,8 +97,8 @@ test('Service worker kapsamı ve manifest dosyaları', async () => {
 })
 
 test('eşlenmemiş küme parantezi sonraki JSON yanıtını gizlemez', () => {
-  const v = { geri_bildirim: 'Adımları karşılaştır.', sorular: ['Hangi işlemi yaptın?'], hatali_adim: 1, kavram: null }
+  const v = { geri_bildirim: 'Adımları { ve } işaretleriyle karşılaştır.', sorular: ['Hangi işlemi yaptın?'], hatali_adim: 1, kavram: null }
   const s = yanitDogrula('Çözüm kümesi x ∈ {2 gibi görünüyor. ' + JSON.stringify(v), 'x=1', ['x=1'], 1)
-  assert.equal(s.hatali_adim ?? 1, 1)
+  assert.equal(s.hatali_adim, 1)
   assert.equal(s.sorular.length, 1)
 })

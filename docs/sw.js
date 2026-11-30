@@ -1,9 +1,9 @@
-const ONBELLEK = 'denklem-adim-denetcisi-v1'
+const ONBELLEK = 'denklem-adim-denetcisi-v2'
 const ON_EK = 'denklem-adim-denetcisi-'
 const DOSYALAR = [
   './', './index.html', './stil.css', './app.js', './sw.js',
   './manifest.webmanifest', './ikon.svg', './ikon-192.png', './ikon-512.png',
-  './lib/ifade.js', './lib/denetim.js', './lib/hatalar.js', './lib/alistirma.js', './lib/claude.js'
+  './lib/ifade.js', './lib/denetim.js', './lib/hatalar.js', './lib/alistirma.js', './lib/claude.js', './lib/plan.js'
 ]
 const PNG = new Set(['./ikon-192.png', './ikon-512.png'])
 

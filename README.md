@@ -12,7 +12,13 @@ Lise ve üniversite birinci sınıf öğrencileri için bir denklem çözümü d
 
 ## Gizlilik
 
-Yerel denetim için ağ bağlantısı veya hesap gerekmez. Denklemler ve adımlar tarayıcı oturumunda kalır. Paylaşım bağlantısı başlangıç denklemini URL parçasına yazar. Claude’a metin aktarımı, istemi kendin yapıştırdığında gerçekleşir. Alıştırma ve hata sayaçları onay verirsen yerel depolamaya yazılır. **Verilerimi sil** sayaçları temizler ve saklama onayını kaldırır.
+Yerel denetim için ağ bağlantısı veya hesap gerekmez. Denklemler ve adımlar tarayıcı oturumunda kalır. Paylaşım bağlantısı başlangıç denklemini URL parçasına yazar. Claude’a metin aktarımı, istemi kendin yapıştırdığında gerçekleşir. Alıştırma ve hata sayaçları, sınav tarihi ve günlük süre onay verirsen yerel depolamaya yazılır. **Verilerimi sil** sayaçları ve plan ayarlarını temizler, saklama onayını kaldırır.
+
+## Öğretmen kartı ve sınav planı
+
+Denetim hata bulduğunda **Öğretmenine sor** düğmesi, sorunlu adımı ve öğretmeninle veya bir arkadaşınla konuşabileceğin soruları gösterir. Kartı kopyalayabilir veya yazdırabilirsin. **İlerleme** kartı aynı hata türünü en az üç kez yaptığında seni soru sormaya teşvik eder.
+
+**Sınav planı** için tarihini ve günlük süreni seç. Plan İstanbul takvimine göre bugün başlar, sınav gününü hariç tutar ve ilk 14 çalışma günüyle sınırlıdır. Sık yaptığın hatalara öncelik verir, her üçüncü güne 10 dakika soru zamanı ve son plan gününe hafif tekrar ekler. Planı Markdown olarak kopyalayabilirsin.
 
 ## Yerel çalıştırma
 
