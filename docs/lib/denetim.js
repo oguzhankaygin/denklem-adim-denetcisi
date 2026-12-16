@@ -109,6 +109,11 @@ export function yazimiSadelestir(metin, degisken = 'x') {
   return m
 }
 
+// Defterde tek satıra yazılan "2x = 4 ⇒ x = 2" zincirini ve çok satırlı yapıştırmayı adımlara böler.
+export function adimZinciri(metin) {
+  return metin.split(/\s*(?:⇒|⟹|⇔|→|=>|\r?\n)\s*/u).map(s => s.trim()).filter(Boolean)
+}
+
 export function ayristirAdim(metin, degisken = 'x') {
   try {
     return ayristirAdimHam(metin, degisken)

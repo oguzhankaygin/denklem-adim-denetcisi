@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { ayristir } from '../docs/lib/ifade.js'
-import { ayristirAdim, coz, denetle, dogrula, kumeYaz } from '../docs/lib/denetim.js'
+import { adimZinciri, ayristirAdim, coz, denetle, dogrula, kumeYaz } from '../docs/lib/denetim.js'
 
 const kume = (d) => kumeYaz(coz(ayristir(d)))
 const adim = (d, s) => denetle(d, [s]).adimlar[0]
@@ -79,4 +79,14 @@ test('Defter yazımları: ±, alt indis, Ç.K., ya da, sondaki nokta', () => {
   assert.equal(sonuc('x^2=9', 'x=±4').durum, 'denk-degil')
   const hatali = sonuc('x^2=9', 'x=3 veya y')
   assert.equal(hatali.durum, 'sozdizimi')
+})
+
+test('Tek satırlık zincir ve çok satırlı yapıştırma adımlara bölünür', () => {
+  assert.deepEqual(adimZinciri('2x = 4 ⇒ x = 2'), ['2x = 4', 'x = 2'])
+  assert.deepEqual(adimZinciri('3x+1=7 => 3x=6 → x=2'), ['3x+1=7', '3x=6', 'x=2'])
+  assert.deepEqual(adimZinciri('x² = 9\r\n\r\nx = 3 veya x = -3\n'), ['x² = 9', 'x = 3 veya x = -3'])
+  assert.deepEqual(adimZinciri('x = 1 ± 2'), ['x = 1 ± 2'])
+  const sonuc = denetle('2x + 1 = 5', adimZinciri('2x = 4 ⇒ x = 2'))
+  assert.deepEqual(sonuc.adimlar.map(a => a.durum), ['denk', 'denk'])
+  assert.equal(sonuc.adimlar[1].final.durum, 'denk')
 })

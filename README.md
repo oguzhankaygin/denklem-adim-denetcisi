@@ -41,6 +41,7 @@ for dosya in docs/*.js docs/lib/*.js; do node --check "$dosya" || exit; done
 
 - Reel sayılarda tek değişken kullanılır. İlk denklemde değişken yoksa varsayılan değişken `x` olur. Belirsiz yazımlarda parantez kullan. Örneğin `1/(2x)` ve `(1/2)x` farklıdır.
 - Defterdeki yazımlar da anlaşılır: `x=±3`, `x₁=3, x₂=-3` veya `x1=3, x2=-3`, `Ç.K.={3,-3}`, `x=3 ya da x=-3`, `x=3 veya -3`, satır sonundaki nokta.
+- Tek satıra yazılan zincirler (`2x=4 ⇒ x=2`, `=>`, `→`) ve defterden yapıştırılan çok satırlı çözümler ayrı adımlara bölünür. Tuş satırında `±` tuşu da var.
 - Çözüm kümesinde ondalık virgülü korumak için kökleri virgül ve boşlukla veya noktalı virgülle ayır. Örnek: `x ∈ {2,5; -3}`.
 - Kesin yöntem rasyonel katsayılı doğrusal ve ikinci derece denklemleri kapsar. Rasyonel ifadelerde sadeleştirme özgün payda yasaklarını korur. Daha karmaşık ifadelerde tohumlu sayısal tarama yaklaşık sonuç verir ve bazı kökleri veya tanım kümesindeki boşlukları kaçırabilir.
 - Özel hata ipuçları, yaygın dönüşümlerle aynı çözüm kümesini üreten adımları gösterir. Aynı değişiklik birden fazla işlemden kaynaklanabilir.

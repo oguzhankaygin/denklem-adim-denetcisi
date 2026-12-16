@@ -1,5 +1,5 @@
 import { ayristir } from './lib/ifade.js'
-import { denetle, dogrula, kumeYaz } from './lib/denetim.js'
+import { adimZinciri, denetle, dogrula, kumeYaz } from './lib/denetim.js'
 import { hataTespit, dogruOrnek } from './lib/hatalar.js'
 import { alistirma, ornekler } from './lib/alistirma.js'
 import { istemOlustur, yanitDogrula } from './lib/claude.js'
@@ -200,6 +200,33 @@ el('cozum').addEventListener('keydown', (e) => {
   else { sifirla(); satirEkle('', e.target.closest('li')) }
 })
 el('ekle').addEventListener('click', () => { sifirla(); satirEkle() })
+// Alan zincir ya da çok satır içeriyorsa ilk parçayı alanda bırakır, kalanları sonraki adımlara dağıtır.
+function zinciriDagit(alan, metin = alan.value) {
+  const parcalar = adimZinciri(metin)
+  if (parcalar.length < 2 && metin === alan.value) return false
+  alan.value = parcalar.shift() ?? ''
+  let li = alan === denklem ? null : alan.closest('li')
+  if (!li && parcalar.length) {
+    const ilkSatir = satirlar()[0]
+    if (ilkSatir && !ilkSatir.value.trim()) { ilkSatir.value = parcalar.shift(); li = ilkSatir.closest('li') }
+  }
+  for (const parca of parcalar) {
+    if (liste.children.length >= limit) break
+    if (li) { satirEkle(parca, li, false); li = li.nextElementSibling }
+    else { satirEkle(parca, null, false); liste.prepend(liste.lastElementChild); numarala(); li = liste.firstElementChild }
+  }
+  if (alan === denklem) { ornekAcik = false; degiskenGuncelle() }
+  sifirla()
+  return true
+}
+el('cozum').addEventListener('paste', (e) => {
+  if (!e.target.matches('input')) return
+  const metin = e.clipboardData?.getData('text') ?? ''
+  if (adimZinciri(metin).length < 2) return
+  e.preventDefault()
+  const alan = e.target
+  zinciriDagit(alan, alan.value.slice(0, alan.selectionStart) + metin + alan.value.slice(alan.selectionEnd))
+})
 el('tuslar').addEventListener('pointerdown', (e) => {
   if (e.target.closest('button') && document.activeElement === aktif) e.preventDefault()
 })
@@ -277,7 +304,11 @@ function denetimiGoster(say = false) {
   if (say) ilerlemeIsle(son, ilkHata, ipucu?.tur)
   return denetim
 }
-el('cozum').addEventListener('submit', (e) => { e.preventDefault(); denetimiGoster(true) })
+el('cozum').addEventListener('submit', (e) => {
+  e.preventDefault()
+  for (const alan of [denklem, ...satirlar()]) zinciriDagit(alan)
+  denetimiGoster(true)
+})
 el('ipucu-tus').addEventListener('click', () => {
   const { adim, tur } = ipucu
   const kutu = el('ipucu-metin')
