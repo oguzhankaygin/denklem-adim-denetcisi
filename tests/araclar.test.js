@@ -59,8 +59,8 @@ test('Service worker kapsamı ve manifest dosyaları', async () => {
   const self = { location: { origin: 'https://test.invalid' }, skipWaiting: async () => {}, clients: { claim: async () => {} },
     addEventListener: (ad, fn) => { handlers[ad] = fn } }
   const silinen = []
-  const context = { self, URL, Response, caches: { open: async (ad) => { assert.equal(ad, 'denklem-adim-denetcisi-v2'); return cache },
-    keys: async () => ['denklem-adim-denetcisi-v2', 'denklem-adim-denetcisi-v1', 'denklem-adim-denetcisi-v0', 'baska'],
+  const context = { self, URL, Response, caches: { open: async (ad) => { assert.equal(ad, 'denklem-adim-denetcisi-v3'); return cache },
+    keys: async () => ['denklem-adim-denetcisi-v3', 'denklem-adim-denetcisi-v2', 'denklem-adim-denetcisi-v1', 'denklem-adim-denetcisi-v0', 'baska'],
     delete: async (a) => silinen.push(a) },
   fetch: async (r) => {
     if (cevrimdisi) throw new Error('ağ yok')
@@ -81,7 +81,7 @@ test('Service worker kapsamı ve manifest dosyaları', async () => {
   assert.ok(eklenen.includes('./lib/plan.js'))
   handlers.activate({ waitUntil })
   await Promise.all(sonuclar)
-  assert.deepEqual(silinen, ['denklem-adim-denetcisi-v1', 'denklem-adim-denetcisi-v0'])
+  assert.deepEqual(silinen, ['denklem-adim-denetcisi-v2', 'denklem-adim-denetcisi-v1', 'denklem-adim-denetcisi-v0'])
   const respondWith = (p) => sonuclar.push(p)
   handlers.fetch({ request: { url: 'https://other.invalid/', method: 'GET' }, waitUntil, respondWith })
   handlers.fetch({ request: { url: 'https://test.invalid/', method: 'POST' }, waitUntil, respondWith })

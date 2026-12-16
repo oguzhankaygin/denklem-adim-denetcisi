@@ -65,3 +65,18 @@ test('Tohumlu sayısal arama ve düşük güven', () => {
   assert.equal(adim('(√(x)-1.5)^2=0', 'x=2.25').durum, 'denk')
   assert.deepEqual(a.once, adim('√(x)=3', 'x=9').once)
 })
+
+test('Defter yazımları: ±, alt indis, Ç.K., ya da, sondaki nokta', () => {
+  const sonuc = (problem, satir) => denetle(problem, [satir]).adimlar[0]
+  for (const satir of ['x=±3', 'x₁=3, x₂=-3', 'x1=3, x2=-3', 'Ç.K.={3,-3}', 'ÇK={-3, 3}',
+    'Çözüm kümesi = {-3, 3}', 'x=3 ya da x=-3', 'x=3 veya -3']) {
+    const adim = sonuc('x^2=9', satir)
+    assert.equal(adim.durum, 'denk', satir)
+    assert.equal(adim.final?.durum, 'denk', satir)
+  }
+  assert.equal(sonuc('2x+3=7', 'x=2.').final.durum, 'denk')
+  assert.equal(sonuc('x^2-4x-1=0', 'x=2±√5').final.durum, 'denk')
+  assert.equal(sonuc('x^2=9', 'x=±4').durum, 'denk-degil')
+  const hatali = sonuc('x^2=9', 'x=3 veya y')
+  assert.equal(hatali.durum, 'sozdizimi')
+})

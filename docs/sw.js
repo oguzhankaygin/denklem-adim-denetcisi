@@ -1,4 +1,4 @@
-const ONBELLEK = 'denklem-adim-denetcisi-v2'
+const ONBELLEK = 'denklem-adim-denetcisi-v3'
 const ON_EK = 'denklem-adim-denetcisi-'
 const DOSYALAR = [
   './', './index.html', './stil.css', './app.js', './sw.js',

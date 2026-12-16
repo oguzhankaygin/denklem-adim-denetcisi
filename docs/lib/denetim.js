@@ -96,7 +96,31 @@ function kokler(p) {
 const kume = (kokler, tum = false, kesin = true, guven = null) => ({
   kokler: [...new Map(kokler.map(k => [k.anahtar, k])).values()], tum, kesin, guven
 })
+// Öğrencilerin defterde kullandığı yazımları denetçinin anladığı biçime çevirir.
+export function yazimiSadelestir(metin, degisken = 'x') {
+  const d = degisken
+  let m = metin.trim().replace(/(?<=[\p{L}\d)}])\s*\.$/u, '')
+  m = m.replace(/^(?:ç\.?\s*k\.?|çözüm\s+kümesi)\s*=\s*(\{[^}]*\})$/iu, d + ' ∈ $1')
+  m = m.replace(new RegExp('(?<![\\p{L}\\d])' + d + '(?:[₀-₉]+|\\d+)(?=\\s*=)', 'gu'), d)
+  m = m.replace(/\s+ya\s*da\s+/giu, ' veya ')
+  m = m.replace(new RegExp('(\\s+veya\\s+)(?!' + d + '\\s*=)', 'giu'), '$1' + d + '=')
+  const pm = new RegExp('^\\s*' + d + '\\s*=([^±]*)±([^±]*)$', 'u').exec(m)
+  if (pm) m = `${d}=${pm[1]}+(${pm[2]}) veya ${d}=${pm[1]}-(${pm[2]})`.replace(/=\+/, '=')
+  return m
+}
+
 export function ayristirAdim(metin, degisken = 'x') {
+  try {
+    return ayristirAdimHam(metin, degisken)
+  } catch (e) {
+    if (!(e instanceof SyntaxError)) throw e
+    const sade = yazimiSadelestir(metin, degisken)
+    if (sade === metin) throw e
+    try { return ayristirAdimHam(sade, degisken) } catch { throw e }
+  }
+}
+
+function ayristirAdimHam(metin, degisken) {
   const harf = /^(\p{L})\s*∈\s*\{([^}]*)\}\s*$/u.exec(metin.trim())
   if (metin.length > 1000) throw hata('Satır en fazla 1.000 karakter olabilir', 1000)
   const listeMetni = harf ? harf[2] : metin
